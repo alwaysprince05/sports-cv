@@ -29,11 +29,11 @@ pinned: false
 
 ### ⚽ Football Match Intelligence System
 
-![Football CV Intelligence Dashboard](football.png)
+![Football CV Intelligence Dashboard](https://raw.githubusercontent.com/alwaysprince05/sports-cv/main/football.png)
 
 ### 🎾 Tennis Hawk-Eye 3D System
 
-![Tennis Hawk-Eye 3D Intelligence Dashboard](tennis.png)
+![Tennis Hawk-Eye 3D Intelligence Dashboard](https://raw.githubusercontent.com/alwaysprince05/sports-cv/main/tennis.png)
 
 ---
 
