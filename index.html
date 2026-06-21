@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sports CV Analytics & Intelligence Dashboard</title>
+  <meta name="description" content="Advanced Computer Vision and Sports Analytics intelligence system for football and tennis tracking.">
+  <link rel="stylesheet" href="index.css">
+</head>
+<body class="football-theme">
+
+  <header>
+    <div class="logo">
+      <span>SportsCV</span> Intelligence
+    </div>
+    
+    <div class="nav-tabs">
+      <button class="nav-btn active" data-sport="football">
+        ⚽ Football Intelligence
+      </button>
+      <button class="nav-btn" data-sport="tennis">
+        🎾 Tennis Hawk-Eye 3D
+      </button>
+    </div>
+
+    <a href="https://github.com/alwaysprince05/sports-cv" target="_blank" class="github-link">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path>
+      </svg>
+      GitHub Repo
+    </a>
+  </header>
+
+  <main class="dashboard-grid">
+    
+    <!-- LEFT SIDEBAR: CONTROLS & PARAMS -->
+    <section class="left-sidebar">
+      
+      <!-- Video Input -->
+      <div class="card">
+        <div class="card-title">
+          📁 Video Input Source
+        </div>
+        <div class="upload-area" id="drop-zone">
+          <div class="upload-icon">📥</div>
+          <div class="upload-text">
+            <strong>Drag & Drop Match Video</strong><br>
+            or click to browse local files
+          </div>
+          <input type="file" id="video-file-input" accept="video/*" style="display: none;">
+        </div>
+        <button class="btn" id="btn-process">
+          ⚡ Run CV Analysis
+        </button>
+      </div>
+
+      <!-- Config Panel -->
+      <div class="card">
+        <div class="card-title">
+          ⚙️ Model Parameters
+        </div>
+        
+        <div class="control-group">
+          <label class="control-label" for="param-model">YOLO Architecture</label>
+          <select id="param-model" class="select-input">
+            <option value="yolov8n">YOLOv8n (Nano - Fast)</option>
+            <option value="yolov8s" selected>YOLOv8s (Small - Balanced)</option>
+            <option value="yolov8m">YOLOv8m (Medium - Accurate)</option>
+            <option value="yolov8x">YOLOv8x (X-Large - Heavy)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="param-confidence">Confidence Threshold</label>
+          <div style="display: flex; align-items: center; gap: 0.75rem;">
+            <input type="range" id="param-confidence" class="range-input" min="0.1" max="0.9" step="0.05" value="0.45" style="flex: 1;">
+            <span id="conf-val" style="font-family: var(--font-mono); font-size: 0.9rem; width: 30px;">0.45</span>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label">Detection Layer</label>
+          
+          <label class="toggle-container">
+            <span>Draw Bounding Boxes</span>
+            <input type="checkbox" id="param-draw-boxes" checked>
+            <div class="toggle-switch"></div>
+          </label>
+          
+          <label class="toggle-container">
+            <span>Track Ball Trajectory</span>
+            <input type="checkbox" id="param-draw-ball" checked>
+            <div class="toggle-switch"></div>
+          </label>
+
+          <label class="toggle-container" id="football-offside-toggle">
+            <span>Offside Line Guide</span>
+            <input type="checkbox" id="param-draw-offside" checked>
+            <div class="toggle-switch"></div>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- CENTER SECTION: MAIN VIDEO RENDERER -->
+    <section class="main-display">
+      
+      <div class="video-container" id="display-container">
+        <!-- Render Canvas for CV visualization -->
+        <canvas id="cv-canvas"></canvas>
+
+        <div class="overlay-status">
+          <div class="status-indicator"></div>
+          <span id="cv-status">LIVE | RUNNING INFERENCE (SIMULATED)</span>
+        </div>
+
+        <!-- Simulated Loading Screen for video processing -->
+        <div class="analysis-loader" id="analysis-loader">
+          <div class="loader-spinner"></div>
+          <div class="progress-text" id="loader-progress">Parsing frames: 0%</div>
+          <div style="color: var(--text-muted); font-size: 0.8rem;">Executing YOLO v8 Model Weights</div>
+        </div>
+
+        <!-- Video playback controls -->
+        <div class="playback-controls">
+          <div class="progress-bar-container" id="video-progress-container">
+            <div class="progress-bar" id="video-progress"></div>
+          </div>
+          <div class="control-buttons">
+            <button class="play-pause-btn" id="btn-play-pause">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                <!-- Pause Icon (Default playing state) -->
+                <path id="play-icon-path" d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+              </svg>
+            </button>
+            <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);" id="playback-time">
+              00:00 / 00:15
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Real-time Stats Cards -->
+      <div class="stats-row" id="stats-dashboard">
+        <!-- Dynamic content filled via JS -->
+      </div>
+    </section>
+
+    <!-- RIGHT SIDEBAR: TACTICAL MINIMAP & LIVE LOGS -->
+    <section class="right-sidebar">
+      
+      <!-- 2D/3D Projection Mapping -->
+      <div class="card">
+        <div class="card-title" id="minimap-title">
+          🗺️ Tactical 2D Minimap
+        </div>
+        <div class="minimap-container">
+          <canvas id="minimap-canvas"></canvas>
+        </div>
+        <div style="font-size: 0.8rem; color: var(--text-muted); text-align: center;">
+          Perspective Homography Transformation Projection
+        </div>
+      </div>
+
+      <!-- System logs -->
+      <div class="card" style="flex: 1; min-height: 250px;">
+        <div class="card-title">
+          🖥️ CV System logs
+        </div>
+        <div class="terminal-console" id="terminal-log">
+          <div class="terminal-line info">[SYS] Sports CV v1.0 Initializing...</div>
+          <div class="terminal-line success">[OK] CUDA device detected: Apple Metal (M-series GPU)</div>
+          <div class="terminal-line info">[SYS] Loading YOLO model weights...</div>
+          <div class="terminal-line success">[OK] yolov8s.pt successfully loaded.</div>
+          <div class="terminal-line success">[OK] Ready for processing. Click "Run CV Analysis" or drop a video.</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="index.js"></script>
+</body>
+</html>
