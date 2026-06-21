@@ -1,3 +1,12 @@
+---
+title: Sports CV Intelligence
+emoji: ⚽
+colorFrom: green
+colorTo: blue
+sdk: static
+pinned: false
+---
+
 # Sports Computer Vision Projects
 
 Advanced Computer Vision and Sports Analytics projects built with Python, OpenCV, YOLO, Machine Learning, and 3D Visualization.
