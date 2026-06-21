@@ -469,8 +469,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Center service line
     ctx.beginPath();
-    ctx.moveTo(W * 0.25, H * 0.52.5);
-    ctx.lineTo(W * 0.75, H * 0.52.5);
+    ctx.moveTo(W * 0.25, H * 0.525);
+    ctx.lineTo(W * 0.75, H * 0.525);
     ctx.stroke();
 
     // Draw Tennis Net
